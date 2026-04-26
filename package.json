@@ -1,0 +1,28 @@
+{
+  "name": "kairos",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kairos — all-in-one productivity workspace (Next.js + FastAPI + FastMCP).",
+  "scripts": {
+    "predev": "npm run stop",
+    "dev": "concurrently -k -n api,mcp,web -c blue,magenta,cyan \"npm:dev:api\" \"npm:dev:mcp\" \"npm:dev:web\"",
+    "dev:api": "cd src/backend && uv run -- python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:mcp": "cd src/backend && uv run -- python -m uvicorn app.mcp_main:app --host 127.0.0.1 --port 8001 --reload",
+    "dev:web": "cd src/frontend && npm run dev",
+    "stop": "node -e \"const {execSync}=require('child_process');for(const p of [3000,8000,8001]){try{const ids=execSync('lsof -ti :' + p,{stdio:['ignore','pipe','ignore']}).toString().trim();if(ids){execSync('kill -9 ' + ids.split('\\n').join(' '));console.log('freed port ' + p);}}catch(_){}}\"",
+    "install:all": "npm install && npm --prefix src/frontend install && cd src/backend && uv sync",
+    "build": "cd src/frontend && npm run build",
+    "prestart": "npm run stop",
+    "start": "concurrently -k -n api,mcp,web -c blue,magenta,cyan \"npm:start:api\" \"npm:start:mcp\" \"npm:start:web\"",
+    "start:api": "cd src/backend && uv run -- python -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+    "start:mcp": "cd src/backend && uv run -- python -m uvicorn app.mcp_main:app --host 127.0.0.1 --port 8001",
+    "start:web": "cd src/frontend && npm run start",
+    "test:e2e": "npm --prefix src/frontend run test:e2e",
+    "test:e2e:install": "npm --prefix src/frontend run test:e2e:install",
+    "tauri:dev": "npm --prefix src/frontend run tauri:dev",
+    "tauri:build": "npm --prefix src/frontend run tauri:build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
